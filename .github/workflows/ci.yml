@@ -66,7 +66,7 @@ jobs:
         run: python scripts/eval_retrieval.py --fail-under recall@5=0.85,mrr=0.70 --json eval/retrieval_report.json
       - name: Answer-quality gate (Faithfulness >= .90, Context Precision >= .70, Answer Relevancy >= .80, Refusal = 100 %)
         run: python scripts/evaluate.py --metrics heuristic --no-mlflow --report eval/report.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: {name: eval-reports, path: eval/*.json}
 
