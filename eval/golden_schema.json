@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Golden set case (one JSON object per line of eval/golden_set.jsonl)",
+  "type": "object",
+  "required": ["id", "type", "question", "must_refuse"],
+  "properties": {
+    "id": {"type": "string", "description": "unique, e.g. ex-001"},
+    "type": {"enum": ["exact_lookup", "table_math", "multi_hop", "unanswerable"]},
+    "question": {"type": "string"},
+    "must_refuse": {"type": "boolean", "description": "true only for type=unanswerable"},
+    "expected_answer": {"type": "string", "description": "reference answer (table_math: the number)"},
+    "expected_terms": {"type": "array", "items": {"type": "string"}, "description": "phrases a correct answer must contain"},
+    "numeric_tolerance": {"type": ["number", "null"], "description": "table_math: allowed absolute error"},
+    "expected_docs": {"type": "array", "items": {"type": "string"}, "description": "file names that hold the evidence"},
+    "expected_pages": {
+      "type": "array",
+      "items": {"type": "object", "required": ["doc", "pages"],
+                "properties": {"doc": {"type": "string"}, "pages": {"type": "array", "items": {"type": "integer"}}}},
+      "description": "evidence locations used by Recall@k / MRR (1-based pages; omit for non-paged files)"
+    },
+    "requires": {"type": "array", "items": {"enum": ["reranker"]}, "description": "case is skipped when the capability is unavailable"},
+    "notes": {"type": "string"}
+  }
+}

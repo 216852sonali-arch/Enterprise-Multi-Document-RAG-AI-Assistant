@@ -1,0 +1,6 @@
+# OCR fallback for scanned pages. Also needs the Tesseract program:
+#   Ubuntu: sudo apt install tesseract-ocr   macOS: brew install tesseract
+#   Windows: https://github.com/UB-Mannheim/tesseract/wiki
+pytesseract==0.3.13
+pypdfium2==4.30.1
+pillow>=10,<12

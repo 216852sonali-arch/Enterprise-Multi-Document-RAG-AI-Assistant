@@ -1,0 +1,83 @@
+# Production-style stack: API (N workers) + Chroma server + Redis + arq ingestion worker + Streamlit UI.
+#   cp .env.example .env   # set JWT_SECRET and GEMINI_API_KEY at least
+#   docker compose up --build -d
+#   docker compose up -d --scale worker=3          # more ingestion workers
+# api + worker share /app/data (SQLite metadata, keyword index, table store, uploads): keep them on ONE host/volume.
+x-app-env: &app-env
+  DATA_DIR: /app/data
+  REDIS_URL: redis://redis:6379/0
+  VECTOR_BACKEND: chroma_http
+  CHROMA_HOST: chroma
+  CHROMA_PORT: "8000"
+  INGEST_MODE: queue
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (python -c "import secrets;print(secrets.token_urlsafe(48))")}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8501}
+  LOG_JSON: "true"
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: ["redis_data:/data"]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 10s, timeout: 3s, retries: 5}
+    restart: unless-stopped
+
+  chroma:
+    image: chromadb/chroma:0.5.23          # keep equal to chromadb== in requirements.txt
+    environment: {IS_PERSISTENT: "TRUE", ANONYMIZED_TELEMETRY: "FALSE"}
+    volumes: ["chroma_data:/chroma/chroma"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/heartbeat', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: {context: ., args: {INSTALL_OCR: "true"}}
+    environment: {<<: *app-env, API_WORKERS: "${API_WORKERS:-4}"}
+    env_file: [{path: .env, required: false}]
+    ports: ["8000:8000"]
+    volumes: ["rag_data:/app/data"]
+    depends_on:
+      redis: {condition: service_healthy}
+      chroma: {condition: service_healthy}
+    restart: unless-stopped
+
+  worker:
+    build: {context: ., args: {INSTALL_OCR: "true"}}
+    command: ["arq", "enterprise_rag.worker.WorkerSettings"]
+    environment: {<<: *app-env, WORKER_CONCURRENCY: "2"}
+    env_file: [{path: .env, required: false}]
+    volumes: ["rag_data:/app/data"]
+    healthcheck: {disable: true}
+    depends_on:
+      redis: {condition: service_healthy}
+      chroma: {condition: service_healthy}
+    restart: unless-stopped
+
+  ui:
+    build: .
+    command: ["streamlit", "run", "frontend/streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment: {RAG_API_URL: "http://api:8000"}
+    ports: ["8501:8501"]
+    depends_on: [api]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  # Optional local LLM instead of Gemini:  docker compose --profile llm up -d ; set LLM_PROVIDER=ollama
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    volumes: ["ollama_models:/root/.ollama"]
+
+volumes:
+  rag_data:
+  chroma_data:
+  redis_data:
+  ollama_models:

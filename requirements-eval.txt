@@ -1,0 +1,4 @@
+# Only needed for `python scripts/evaluate.py --metrics ragas` (LLM-judged Faithfulness / Context Precision / Answer Relevancy)
+ragas==0.2.8
+langchain-google-genai==2.0.7
+datasets==3.2.0

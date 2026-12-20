@@ -1,0 +1,9 @@
+-r requirements.txt
+-r requirements-ocr.txt
+pytest==8.3.4
+pytest-cov==6.0.0
+ruff==0.8.4
+mypy==1.14.0
+types-requests==2.32.0.20241016
+reportlab==4.2.5
+pip-tools==7.4.1

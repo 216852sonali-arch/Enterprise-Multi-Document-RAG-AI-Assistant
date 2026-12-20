@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.tox/
+dist/
+build/
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+*.bak
+*.tmp
+.vscode/
+.idea/
+
+# RAG / runtime data (regenerable)
+data/
+mlruns/
+*.faiss
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs / test artifacts
+logs/
+*.log
+.coverage
+htmlcov/
+loadtest/
+eval/report*.json
+eval/retrieval_report.json
+requirements.lock
