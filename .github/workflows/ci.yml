@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "${{ env.PYTHON_VERSION }}", cache: pip}
       - run: pip install ruff==0.8.4 mypy==1.14.0 types-requests
       - name: ruff
@@ -32,7 +32,7 @@ jobs:
     env: {PYTHONPATH: .}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "${{ env.PYTHON_VERSION }}", cache: pip}
       - name: Tesseract (OCR tests)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr
@@ -55,7 +55,7 @@ jobs:
       MLFLOW_ENABLED: "false"
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "${{ env.PYTHON_VERSION }}", cache: pip}
       - run: |
           pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
@@ -76,7 +76,7 @@ jobs:
     env: {PYTHONPATH: ., RUN_MODEL_TESTS: "1", MLFLOW_ENABLED: "false", LLM_PROVIDER: extractive}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "${{ env.PYTHON_VERSION }}", cache: pip}
       - uses: actions/cache@v4
         with: {path: ~/.cache/huggingface, key: hf-models-minilm-msmarco-v2}
@@ -99,7 +99,7 @@ jobs:
       - name: gitleaks (secrets in code and history)
         uses: gitleaks/gitleaks-action@v2
         env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "${{ env.PYTHON_VERSION }}"}
       - name: pip-audit (known-vulnerable dependencies)
         continue-on-error: true   # advisory: pins age; review the report and bump versions
