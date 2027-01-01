@@ -1,5 +1,5 @@
 # One image, three roles: API (uvicorn), ingestion worker (arq) and UI (streamlit) - chosen by `command:`.
-FROM python:3.11-slim
+FROM python:3.15-slim
 
 ARG INSTALL_OCR=true
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
